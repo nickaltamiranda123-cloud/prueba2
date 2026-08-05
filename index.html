@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro de asistencia — Clases</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #F6F1E4;
+    --surface: #FFFFFF;
+    --surface-alt: #FBF7EC;
+    --ink: #2B3A55;
+    --ink-soft: #5B6B85;
+    --accent: #B4873A;
+    --accent-soft: #EBDCB4;
+    --accent-softer: #F2E9D2;
+    --present: #4F7A57;
+    --present-bg: #E1EEE0;
+    --absent: #A64F45;
+    --absent-bg: #F3E1DE;
+    --border: #E4D9BE;
+    --border-strong: #D8C9A2;
+    --radius: 10px;
+    --shadow: 0 1px 2px rgba(43,58,85,0.06);
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'Inter',system-ui,sans-serif;
+    -webkit-font-smoothing:antialiased;
+    padding:24px 16px 64px;
+  }
+  .wrap{max-width:920px;margin:0 auto;}
+  header.top{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:22px;
+    flex-wrap:wrap;
+  }
+  header.top h1{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:28px;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  header.top .sub{
+    font-size:13px;
+    color:var(--ink-soft);
+  }
+  .status-pill{
+    font-size:12px;
+    color:var(--accent);
+    background:var(--accent-softer);
+    border:1px solid var(--accent-soft);
+    padding:4px 10px;
+    border-radius:999px;
+    white-space:nowrap;
+  }
+
+  .tabs{
+    display:flex;
+    align-items:flex-end;
+    gap:4px;
+    overflow-x:auto;
+    padding-bottom:0;
+    border-bottom:2px solid var(--border-strong);
+  }
+  .tab{
+    font-family:'Fraunces',serif;
+    font-weight:600;
+    font-size:15px;
+    color:var(--ink-soft);
+    background:var(--surface-alt);
+    border:1px solid var(--border);
+    border-bottom:none;
+    border-radius:8px 8px 0 0;
+    padding:9px 16px;
+    cursor:pointer;
+    white-space:nowrap;
+    position:relative;
+    top:2px;
+  }
+  .tab.active{
+    color:var(--ink);
+    background:var(--surface);
+    border-color:var(--border-strong);
+    top:0;
+    padding-bottom:11px;
+  }
+  .tab-add{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:18px;
+    color:var(--accent);
+    background:transparent;
+    border:1px dashed var(--border-strong);
+    border-bottom:none;
+    border-radius:8px 8px 0 0;
+    padding:8px 14px;
+    cursor:pointer;
+    line-height:1;
+  }
+  .tab-add:hover{background:var(--accent-softer);}
+
+  .card{
+    background:var(--surface);
+    border:1px solid var(--border-strong);
+    border-top:none;
+    border-radius:0 0 12px 12px;
+    padding:20px;
+    box-shadow:var(--shadow);
+  }
+  .empty{
+    text-align:center;
+    padding:56px 20px;
+    color:var(--ink-soft);
+    font-size:14px;
+  }
+  .empty .big{
+    font-family:'Fraunces',serif;
+    font-size:20px;
+    color:var(--ink);
+    margin-bottom:6px;
+    font-weight:600;
+  }
+  button.primary{
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    font-size:14px;
+    color:#fff;
+    background:var(--ink);
+    border:none;
+    border-radius:8px;
+    padding:10px 18px;
+    cursor:pointer;
+    margin-top:14px;
+  }
+  button.primary:hover{background:var(--accent);}
+
+  .plate{
+    display:flex;
+    gap:24px;
+    flex-wrap:wrap;
+    margin-bottom:18px;
+    padding-bottom:16px;
+    border-bottom:1px solid var(--border);
+  }
+  .field{flex:1;min-width:180px;}
+  .field label{
+    display:block;
+    font-size:11px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    color:var(--accent);
+    font-weight:600;
+    margin-bottom:4px;
+  }
+  .field input{
+    width:100%;
+    border:none;
+    border-bottom:1px solid var(--border-strong);
+    background:transparent;
+    font-family:'Fraunces',serif;
+    font-size:18px;
+    font-weight:600;
+    color:var(--ink);
+    padding:2px 0 6px;
+  }
+  .field input::placeholder{color:#B9AE8E;font-weight:500;}
+  .field input:focus{outline:none;border-bottom-color:var(--accent);}
+
+  .delete-class{
+    align-self:flex-start;
+    background:transparent;
+    border:1px solid var(--border-strong);
+    color:var(--ink-soft);
+    font-size:12px;
+    border-radius:7px;
+    padding:6px 10px;
+    cursor:pointer;
+  }
+  .delete-class:hover{background:var(--absent-bg);color:var(--absent);border-color:var(--absent);}
+  .delete-class.confirm{background:var(--absent-bg);color:var(--absent);border-color:var(--absent);}
+
+  .table-scroll{
+    overflow-x:auto;
+    border:1px solid var(--border);
+    border-radius:8px;
+  }
+  table{border-collapse:collapse;width:100%;font-size:13px;}
+  th,td{padding:0;}
+  thead th{
+    background:var(--surface-alt);
+    font-family:'Inter',sans-serif;
+    font-weight:600;
+    color:var(--ink-soft);
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    padding:10px 8px;
+    border-bottom:1px solid var(--border);
+    white-space:nowrap;
+  }
+  th.name-col, td.name-col{
+    position:sticky;
+    left:0;
+    background:var(--surface-alt);
+    z-index:2;
+    text-align:left;
+    padding-left:14px;
+    border-right:1px solid var(--border);
+    min-width:150px;
+  }
+  td.name-col{background:var(--surface);}
+  .date-col{min-width:78px;text-align:center;}
+  .date-col .dow{display:block;font-size:9px;color:var(--ink-soft);text-transform:uppercase;}
+  .date-col .dnum{display:block;font-family:'Fraunces',serif;font-weight:600;font-size:14px;color:var(--ink);}
+  .rm-date{
+    border:none;background:transparent;color:var(--ink-soft);
+    font-size:12px;cursor:pointer;margin-top:2px;line-height:1;opacity:0.5;
+  }
+  .rm-date:hover{opacity:1;color:var(--absent);}
+
+  tbody tr{border-bottom:1px solid var(--border);}
+  tbody tr:last-child{border-bottom:none;}
+  .student-name{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:6px;
+    padding:10px 8px 10px 14px;
+    font-weight:500;
+  }
+  .student-name input{
+    border:none;background:transparent;font-family:'Inter',sans-serif;
+    font-size:13px;font-weight:500;color:var(--ink);width:100%;padding:2px 0;
+  }
+  .student-name input:focus{outline:none;border-bottom:1px solid var(--accent);}
+  .rm-student{
+    border:none;background:transparent;color:var(--ink-soft);
+    font-size:13px;cursor:pointer;opacity:0.4;flex-shrink:0;
+  }
+  .rm-student:hover{opacity:1;color:var(--absent);}
+
+  .att-cell{text-align:center;padding:6px;}
+  .stamp{
+    width:34px;height:34px;
+    border-radius:50%;
+    border:1.5px solid var(--border-strong);
+    background:var(--surface);
+    display:inline-flex;align-items:center;justify-content:center;
+    font-family:'Fraunces',serif;font-weight:600;font-size:15px;
+    color:transparent;
+    cursor:pointer;
+    transition:transform 0.12s ease;
+  }
+  .stamp:hover{border-color:var(--accent);}
+  .stamp:active{transform:scale(0.9);}
+  .stamp.present{
+    background:var(--present-bg);
+    border-color:var(--present);
+    color:var(--present);
+    transform:rotate(-4deg);
+  }
+  .stamp.absent{
+    background:var(--absent-bg);
+    border-color:var(--absent);
+    color:var(--absent);
+    transform:rotate(3deg);
+  }
+
+  .row-add{
+    display:flex;gap:8px;align-items:center;margin-top:14px;flex-wrap:wrap;
+  }
+  .ghost-btn{
+    font-family:'Inter',sans-serif;font-size:13px;font-weight:600;
+    color:var(--ink);background:var(--surface-alt);
+    border:1px solid var(--border-strong);border-radius:7px;
+    padding:8px 14px;cursor:pointer;
+  }
+  .ghost-btn:hover{background:var(--accent-softer);border-color:var(--accent);}
+  .ghost-btn.accent{color:var(--accent);}
+
+  .legend{
+    display:flex;gap:16px;margin-top:14px;font-size:12px;color:var(--ink-soft);flex-wrap:wrap;
+  }
+  .backup-bar{
+    display:flex;gap:8px;justify-content:flex-end;margin-bottom:10px;flex-wrap:wrap;
+  }
+  .legend span{display:inline-flex;align-items:center;gap:5px;}
+  .dot{width:10px;height:10px;border-radius:50%;display:inline-block;}
+  .dot.present{background:var(--present);}
+  .dot.absent{background:var(--absent);}
+  .dot.none{background:var(--surface);border:1.5px solid var(--border-strong);}
+
+  .save-note{font-size:11px;color:var(--ink-soft);margin-top:16px;text-align:right;}
+
+  @media (max-width:560px){
+    header.top h1{font-size:22px;}
+    .plate{gap:16px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div>
+      <h1>Registro de asistencia</h1>
+      <div class="sub">Clases de la iglesia — un lugar por nivel</div>
+    </div>
+    <span class="status-pill" id="statusPill">Cargando…</span>
+  </header>
+
+  <div class="backup-bar">
+    <button class="ghost-btn" id="exportBtn">Descargar copia de seguridad</button>
+    <button class="ghost-btn" id="importBtn">Restaurar copia</button>
+    <input type="file" id="importFile" accept="application/json" style="display:none;">
+  </div>
+
+  <div class="tabs" id="tabs"></div>
+  <div class="card" id="card"></div>
+</div>
+
+<script>
+const STORAGE_KEY = 'classes-v1';
+let state = { classes: [], activeId: null };
+let pendingDeleteClass = null;
+let pendingDeleteStudent = null;
+
+function uid(){ return Math.random().toString(36).slice(2,10); }
+
+function nextSunday(fromDateStr){
+  let d;
+  if(fromDateStr){
+    d = new Date(fromDateStr + 'T00:00:00');
+    d.setDate(d.getDate() + 7);
+  } else {
+    d = new Date();
+    const day = d.getDay();
+    const add = day === 0 ? 0 : (7 - day);
+    d.setDate(d.getDate() + add);
+  }
+  return d.toISOString().slice(0,10);
+}
+
+function fmtDate(iso){
+  const d = new Date(iso + 'T00:00:00');
+  const dow = d.toLocaleDateString('es-ES', { weekday:'short' });
+  const num = d.toLocaleDateString('es-ES', { day:'2-digit', month:'short' });
+  return { dow: dow.replace('.',''), num };
+}
+
+function loadData(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      state = JSON.parse(raw);
+    }
+  }catch(e){
+    state = { classes: [], activeId: null };
+  }
+  if(!state.classes) state.classes = [];
+  render();
+}
+
+let saveTimer = null;
+function saveData(){
+  const pill = document.getElementById('statusPill');
+  pill.textContent = 'Guardando…';
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      pill.textContent = 'Guardado en este dispositivo';
+    }catch(e){
+      pill.textContent = 'No se pudo guardar';
+    }
+  }, 300);
+}
+
+function addClass(){
+  const c = { id: uid(), name: '', teacher: '', students: [], dates: [], attendance: {} };
+  state.classes.push(c);
+  state.activeId = c.id;
+  saveData();
+  render();
+}
+
+function deleteClass(id){
+  state.classes = state.classes.filter(c => c.id !== id);
+  if(state.activeId === id){
+    state.activeId = state.classes.length ? state.classes[0].id : null;
+  }
+  pendingDeleteClass = null;
+  saveData();
+  render();
+}
+
+function getActiveClass(){
+  return state.classes.find(c => c.id === state.activeId) || null;
+}
+
+function addStudent(cls){
+  cls.students.push({ id: uid(), name: '' });
+  saveData();
+  render();
+}
+
+function removeStudent(cls, sid){
+  cls.students = cls.students.filter(s => s.id !== sid);
+  Object.keys(cls.attendance).forEach(k => {
+    if(k.startsWith(sid + '|')) delete cls.attendance[k];
+  });
+  pendingDeleteStudent = null;
+  saveData();
+  render();
+}
+
+function addDate(cls, dateStr){
+  const d = dateStr || nextSunday(cls.dates.length ? cls.dates[cls.dates.length-1] : null);
+  if(!cls.dates.includes(d)){
+    cls.dates.push(d);
+    cls.dates.sort();
+  }
+  saveData();
+  render();
+}
+
+function removeDate(cls, d){
+  cls.dates = cls.dates.filter(x => x !== d);
+  Object.keys(cls.attendance).forEach(k => {
+    if(k.endsWith('|' + d)) delete cls.attendance[k];
+  });
+  saveData();
+  render();
+}
+
+function toggleAttendance(cls, sid, d){
+  const key = sid + '|' + d;
+  const cur = cls.attendance[key];
+  if(cur === undefined){ cls.attendance[key] = true; }
+  else if(cur === true){ cls.attendance[key] = false; }
+  else { delete cls.attendance[key]; }
+  saveData();
+  render();
+}
+
+function renderTabs(){
+  const tabs = document.getElementById('tabs');
+  tabs.innerHTML = '';
+  state.classes.forEach(c => {
+    const btn = document.createElement('button');
+    btn.className = 'tab' + (c.id === state.activeId ? ' active' : '');
+    btn.textContent = c.name.trim() || 'Sin nombre';
+    btn.onclick = () => { state.activeId = c.id; render(); };
+    tabs.appendChild(btn);
+  });
+  const add = document.createElement('button');
+  add.className = 'tab-add';
+  add.textContent = '+';
+  add.title = 'Agregar clase';
+  add.onclick = addClass;
+  tabs.appendChild(add);
+}
+
+function renderCard(){
+  const card = document.getElementById('card');
+  card.innerHTML = '';
+  const cls = getActiveClass();
+
+  if(!cls){
+    card.innerHTML = `
+      <div class="empty">
+        <div class="big">Aún no hay clases</div>
+        <div>Crea el primer nivel para empezar a registrar asistencia.</div>
+        <button class="primary" id="firstClassBtn">Agregar clase</button>
+      </div>`;
+    document.getElementById('firstClassBtn').onclick = addClass;
+    return;
+  }
+
+  const plate = document.createElement('div');
+  plate.className = 'plate';
+  plate.innerHTML = `
+    <div class="field">
+      <label>Nombre de la clase</label>
+      <input type="text" id="className" placeholder="Ej. Nivel 3 — Jóvenes" value="${escapeAttr(cls.name)}">
+    </div>
+    <div class="field">
+      <label>Profesor</label>
+      <input type="text" id="teacherName" placeholder="Nombre del profesor" value="${escapeAttr(cls.teacher)}">
+    </div>
+    <button class="delete-class" id="deleteClassBtn">${pendingDeleteClass===cls.id ? 'Confirmar eliminar' : 'Eliminar clase'}</button>
+  `;
+  card.appendChild(plate);
+  plate.querySelector('#className').oninput = (e) => { cls.name = e.target.value; saveData(); renderTabs(); };
+  plate.querySelector('#teacherName').oninput = (e) => { cls.teacher = e.target.value; saveData(); };
+  const delBtn = plate.querySelector('#deleteClassBtn');
+  if(pendingDeleteClass===cls.id) delBtn.classList.add('confirm');
+  delBtn.onclick = () => {
+    if(pendingDeleteClass === cls.id){ deleteClass(cls.id); }
+    else { pendingDeleteClass = cls.id; renderCard(); setTimeout(()=>{ if(pendingDeleteClass===cls.id){ pendingDeleteClass=null; renderCard(); } }, 3000); }
+  };
+
+  const scroll = document.createElement('div');
+  scroll.className = 'table-scroll';
+  const table = document.createElement('table');
+
+  const thead = document.createElement('thead');
+  const trh = document.createElement('tr');
+  trh.innerHTML = `<th class="name-col">Alumno</th>`;
+  cls.dates.forEach(d => {
+    const {dow,num} = fmtDate(d);
+    const th = document.createElement('th');
+    th.className = 'date-col';
+    th.innerHTML = `<span class="dow">${dow}</span><span class="dnum">${num}</span><button class="rm-date" title="Quitar fecha" data-d="${d}">✕</button>`;
+    trh.appendChild(th);
+  });
+  const thAdd = document.createElement('th');
+  thAdd.className = 'date-col';
+  thAdd.innerHTML = `<button class="ghost-btn accent" id="addDateBtn" style="padding:5px 10px;font-size:12px;">+ Domingo</button>`;
+  trh.appendChild(thAdd);
+  thead.appendChild(trh);
+  table.appendChild(thead);
+
+  const tbody = document.createElement('tbody');
+  cls.students.forEach(s => {
+    const tr = document.createElement('tr');
+    const tdName = document.createElement('td');
+    tdName.className = 'name-col';
+    tdName.innerHTML = `
+      <div class="student-name">
+        <input type="text" value="${escapeAttr(s.name)}" placeholder="Nombre de la persona" data-sid="${s.id}">
+        <button class="rm-student" data-sid="${s.id}" title="Quitar persona">${pendingDeleteStudent===s.id ? '¿Sí?' : '✕'}</button>
+      </div>`;
+    tr.appendChild(tdName);
+
+    cls.dates.forEach(d => {
+      const td = document.createElement('td');
+      td.className = 'att-cell';
+      const key = s.id + '|' + d;
+      const val = cls.attendance[key];
+      const cls2 = val === true ? 'present' : val === false ? 'absent' : '';
+      const glyph = val === true ? '✓' : val === false ? '·' : '';
+      td.innerHTML = `<button class="stamp ${cls2}" data-sid="${s.id}" data-d="${d}">${glyph}</button>`;
+      tr.appendChild(td);
+    });
+    const tdSpacer = document.createElement('td');
+    tr.appendChild(tdSpacer);
+    tbody.appendChild(tr);
+  });
+  table.appendChild(tbody);
+  scroll.appendChild(table);
+  card.appendChild(scroll);
+
+  const rowAdd = document.createElement('div');
+  rowAdd.className = 'row-add';
+  rowAdd.innerHTML = `<button class="ghost-btn accent" id="addStudentBtn">+ Agregar persona</button>`;
+  card.appendChild(rowAdd);
+
+  const legend = document.createElement('div');
+  legend.className = 'legend';
+  legend.innerHTML = `
+    <span><span class="dot present"></span> Presente</span>
+    <span><span class="dot absent"></span> Ausente</span>
+    <span><span class="dot none"></span> Sin marcar</span>
+  `;
+  card.appendChild(legend);
+
+  const note = document.createElement('div');
+  note.className = 'save-note';
+  note.textContent = 'Los cambios se guardan automáticamente en este navegador (no se comparten con nadie más).';
+  card.appendChild(note);
+
+  card.querySelectorAll('input[data-sid]').forEach(inp => {
+    inp.oninput = (e) => {
+      const s = cls.students.find(x => x.id === e.target.dataset.sid);
+      if(s){ s.name = e.target.value; saveData(); }
+    };
+  });
+  card.querySelectorAll('.rm-student').forEach(btn => {
+    btn.onclick = (e) => {
+      const sid = e.target.dataset.sid;
+      if(pendingDeleteStudent === sid){ removeStudent(cls, sid); }
+      else { pendingDeleteStudent = sid; renderCard(); setTimeout(()=>{ if(pendingDeleteStudent===sid){ pendingDeleteStudent=null; renderCard(); } }, 3000); }
+    };
+  });
+  card.querySelectorAll('.rm-date').forEach(btn => {
+    btn.onclick = (e) => removeDate(cls, e.target.dataset.d);
+  });
+  const addDateBtn = card.querySelector('#addDateBtn');
+  if(addDateBtn) addDateBtn.onclick = () => addDate(cls);
+  const addStudentBtn = card.querySelector('#addStudentBtn');
+  if(addStudentBtn) addStudentBtn.onclick = () => addStudent(cls);
+  card.querySelectorAll('.stamp').forEach(btn => {
+    btn.onclick = (e) => toggleAttendance(cls, e.target.dataset.sid, e.target.dataset.d);
+  });
+}
+
+function escapeAttr(str){
+  return String(str||'').replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+}
+
+function render(){
+  renderTabs();
+  renderCard();
+}
+
+function exportData(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const stamp = new Date().toISOString().slice(0,10);
+  a.href = url;
+  a.download = `asistencia-copia-${stamp}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function importData(file){
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try{
+      const parsed = JSON.parse(e.target.result);
+      if(!parsed.classes) throw new Error('formato inválido');
+      state = parsed;
+      if(!state.activeId && state.classes.length) state.activeId = state.classes[0].id;
+      saveData();
+      render();
+      document.getElementById('statusPill').textContent = 'Copia restaurada';
+    }catch(err){
+      document.getElementById('statusPill').textContent = 'No se pudo leer el archivo';
+    }
+  };
+  reader.readAsText(file);
+}
+
+document.getElementById('exportBtn').onclick = exportData;
+document.getElementById('importBtn').onclick = () => document.getElementById('importFile').click();
+document.getElementById('importFile').onchange = (e) => {
+  if(e.target.files[0]) importData(e.target.files[0]);
+  e.target.value = '';
+};
+
+loadData();
+</script>
+</body>
+</html>
